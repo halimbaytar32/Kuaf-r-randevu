@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kuaför Randevu & Sadakat</title>
+  <meta name="theme-color" content="#0f0f0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kuaförüm">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --card-2: #242424;
+      --gold: #d4af37;
+      --gold-hover: #f0c954;
+      --text: #f5f5f5;
+      --muted: #a0a0a0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --border: #2e2e2e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { font-size: 1.2rem; color: var(--gold); letter-spacing: 0.5px; }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 6px; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #0f0f0f;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--gold-hover); }
+    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.success { background: var(--success); color: #0f0f0f; }
+    button.small { padding: 8px 12px; font-size: 0.85rem; margin-top: 8px; width: auto; }
+    .stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+    .stamp {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--card-2);
+    }
+    .stamp.active { border: 2px solid var(--gold); background: rgba(212, 175, 55, 0.15); color: var(--gold); font-weight: bold; }
+    .progress-bar { width: 100%; height: 10px; background: var(--card-2); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.3s; }
+    .list-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .list-item .title { font-weight: 700; color: var(--text); }
+    .list-item .meta { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--gold);
+    }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px;
+      z-index: 20;
+    }
+    .nav button {
+      margin: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 8px;
+    }
+    .nav button.active { color: var(--gold); background: rgba(212, 175, 55, 0.1); }
+    .hidden { display: none !important; }
+    .alert {
+      background: rgba(46, 204, 113, 0.15);
+      border: 1px solid var(--success);
+      color: #a8f0c6;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #0f0f0f;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .price-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .price-row:last-child { border-bottom: none; }
+    .price-row span:last-child { color: var(--gold); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>✂️ Kuaför Randevu</h1>
+    <span id="headerUser" style="font-size:0.85rem; color:var(--muted);">Misafir</span>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- GİRİŞ / KAYIT EKRANI -->
+  <div id="authView" class="container">
+    <div class="card">
+      <h2>Müşteri Girişi / Kayıt</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+        Randevu almak ve <strong>3 traş olana 1 sakal hediye</strong> kartını kullanmak için giriş yapın.
+      </p>
+      <label>Ad Soyad (Kayıt için)</label>
+      <input type="text" id="authName" placeholder="Örn: Ahmet Yılmaz">
+      <label>Telefon Numarası</label>
+      <input type="tel" id="authPhone" placeholder="05xx xxx xx xx">
+      <label>Şifre</label>
+      <input type="password" id="authPass" placeholder="••••">
+      <button onclick="register()">Kayıt Ol</button>
+      <button class="secondary" onclick="login()">Giriş Yap</button>
+    </div>
+
+    <div class="card">
+      <h2>💰 Fiyat Listemiz</h2>
+      <div class="price-row"><span>Saç</span><span>500 TL (+1 Damga)</span></div>
+      <div class="price-row"><span>Sakal</span><span>300 TL</span></div>
+      <div class="price-row"><span>Yıkama</span><span>200 TL</span></div>
+      <div class="price-row"><span>Saç + Yıkama</span><span>600 TL (+1 Damga)</span></div>
+      <div class="price-row"><span>Saç + Sakal + Yıkama</span><span>800 TL (+1 Damga)</span></div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA -->
+  <div id="appView" class="container hidden">
+    <!-- RANDEVU SEKMESİ -->
+    <section id="tabAppointments">
+      <div class="card">
+        <h2>📅 Yeni Randevu Oluştur</h2>
+        <label>Hizmet Seçin</label>
+        <select id="serviceSelect">
+          <option value="Saç|500|1">Saç — 500 TL (+1 Damga)</option>
+          <option value="Sakal|300|0">Sakal — 300 TL</option>
+          <option value="Yıkama|200|0">Yıkama — 200 TL</option>
+          <option value="Saç + Yıkama|600|1">Saç + Yıkama — 600 TL (+1 Damga)</option>
+          <option value="Saç + Sakal + Yıkama|800|1">Saç + Sakal + Yıkama — 800 TL (+1 Damga)</option>
+        </select>
+        <label>Tarih</label>
+        <input type="date" id="dateInput">
+        <label>Saat</label>
+        <input type="time" id="timeInput" value="14:00">
+        <button onclick="addAppointment()">Randevu Oluştur</button>
+      </div>
+
+      <div class="card">
+        <h2>Aktif Randevularım</h2>
+        <div id="appointmentsList"></div>
+      </div>
+    </section>
+
+    <!-- SADAKAT SEKMESİ -->
+    <section id="tabLoyalty" class="hidden">
+      <div class="card">
+        <h2>🎁 3 Traş Olana 1 Sakal Hediye</h2>
+        <div id="rewardBanner" class="alert hidden">
+          🎉 Tebrikler! 3 damga doldu. <strong>300 TL değerinde ücretsiz sakal traşı</strong> kazandınız!
+        </div>
+        <div class="progress-bar"><div id="loyaltyProgress" class="progress-fill"></div></div>
+        <p style="font-size:0.85rem; color:var(--muted);">
+          İlerleme: <strong id="stampCount" style="color:var(--gold);">0 / 3</strong> damga
+        </p>
+        <div class="stamps" id="stampsGrid"></div>
+        <button id="redeemBtn" class="success hidden" onclick="redeemReward()">Hediye Sakal Kullan (300 TL)</button>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:12px;">
+          * Saç içeren bir hizmet tamamlandığında ("Traş Tamamlandı" butonuna basıldığında) otomatik +1 damga eklenir.
+        </p>
+      </div>
+    </section>
+
+    <!-- HATIRLATICILAR SEKMESİ -->
+    <section id="tabReminders" class="hidden">
+      <div class="card">
+        <h2>🔔 Özel Hatırlatıcı Ekle</h2>
+        <label>Not / Hatırlatma</label>
+        <input type="text" id="remText" placeholder="Örn: Düğün öncesi saç sakal">
+        <label>Tarih ve Saat</label>
+        <input type="datetime-local" id="remDate">
+        <button onclick="addReminder()">Hatırlatıcı Ekle</button>
+        <button class="secondary" onclick="testNotification()">Test Bildirimi Gönder</button>
+      </div>
+      <div class="card">
+        <h2>Hatırlatıcılarım</h2>
+        <div id="remindersList"></div>
+      </div>
+    </section>
+
+    <!-- PROFİL SEKMESİ -->
+    <section id="tabProfile" class="hidden">
+      <div class="card">
+        <h2>👤 Müşteri Profilim</h2>
+        <div class="price-row"><span>Ad Soyad</span><span id="profName">-</span></div>
+        <div class="price-row"><span>Telefon</span><span id="profPhone">-</span></div>
+        <div class="price-row"><span>Toplam Damga / Traş</span><span id="profTotal">0</span></div>
+        <div class="price-row"><span>Kullanılan Hediye Sakal</span><span id="profGifts">0</span></div>
+        <button class="danger" onclick="logout()">Çıkış Yap</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ALT MENÜ -->
+  <nav id="bottomNav" class="nav hidden">
+    <button class="active" onclick="switchTab('tabAppointments', this)">📅 Randevu</button>
+    <button onclick="switchTab('tabLoyalty', this)">🎁 Sadakat</button>
+    <button onclick="switchTab('tabReminders', this)">🔔 Hatırlatıcı</button>
+    <button onclick="switchTab('tabProfile', this)">👤 Profil</button>
+  </nav>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    const STORAGE_KEY = 'kuafor_app_users_v1';
+    const SESSION_KEY = 'kuafor_app_current_phone';
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    }
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    }
+    function getCurrentPhone() {
+      return localStorage.getItem(SESSION_KEY);
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function register() {
+      const name = document.getElementById('authName').value.trim();
+      const phone = document.getElementById('authPhone').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      if (!name || !phone || !pass) return showToast('Lütfen tüm alanları doldurun.');
+      const users = getUsers();
+      if (users[phone]) return showToast('Bu telefon numarası zaten kayıtlı.');
+      users[phone] = { name, phone, pass, stamps: 0, totalCuts: 0, giftsUsed: 0, appointments: [], reminders: [] };
+      saveUsers(users);
+      localStorage.setItem(SESSION_KEY, phone);
+      showToast('Kayıt başarılı! Hoş geldiniz.');
+      initApp();
+    }
+
+    function login() {
+      const phone = document.getElementById('authPhone').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      const users = getUsers();
+      if (!users[phone] || users[phone].pass !== pass) return showToast('Telefon veya şifre hatalı.');
+      localStorage.setItem(SESSION_KEY, phone);
+      showToast('Giriş yapıldı.');
+      initApp();
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+      document.getElementById('headerUser').textContent = 'Misafir';
+    }
+
+    function switchTab(tabId, btn) {
+      ['tabAppointments', 'tabLoyalty', 'tabReminders', 'tabProfile'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('#bottomNav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function addAppointment() {
+      const phone = getCurrentPhone();
+      const users = getUsers();
+      const [service, price, givesStamp] = document.getElementById('serviceSelect').value.split('|');
+      const date = document.getElementById('dateInput').value;
+      const time = document.getElementById('timeInput').value;
+      if (!date || !time) return showToast('Lütfen tarih ve saat seçin.');
+      users[phone].appointments.unshift({
+        id: Date.now(),
+        service,
+        price: Number(price),
+        givesStamp: Number(givesStamp),
+        date,
+        time,
+        done: false
+      });
+      saveUsers(users);
+      showToast('Randevu oluşturuldu!');
+      render();
+    }
+
+    function completeAppointment(id) {
+      const phone = getCurrentPhone();
+      const users = getUsers();
+      const user = users[phone];
+      const apt = user.appointments.find(a => a.id === id);
+      if (!apt || apt.done) return;
+      apt.done = true;
+      if (apt.givesStamp) {
+        user.totalCuts += 1;
+        if (user.stamps < 3) user.stamps += 1;
+        showToast('Traş tamamlandı! +1 Damga eklendi.');
+      } else {
+        showToast('İşlem tamamlandı.');
+      }
+      saveUsers(users);
+      render();
+    }
+
+    function deleteAppointment(id) {
+      const phone = getCurrentPhone();
+      const users = getUsers();
+      users[phone].appointments = users[phone].appointments.filter(a => a.id !== id);
+      saveUsers(users);
+      showToast('Randevu iptal edildi.');
+      render();
+    }
+
+    function redeemReward() {
+      const phone = getCurrentPhone();
+      const users = getUsers();
+      const user = users[phone];
+      if (user.stamps < 3) return;
+      user.stamps = 0;
+      user.giftsUsed += 1;
+      saveUsers(users);
+      showToast('Hediye sakal (300 TL) kullanıldı!');
+      render();
+    }
+
+    function addReminder() {
+      const phone = getCurrentPhone();
+      const users = getUsers();
+      const text = document.getElementById('remText').value.trim();
+      const dt = document.getElementById('remDate').value;
+      if (!text || !dt) return showToast('Not ve tarih/saat girin.');
+      users[phone].reminders.unshift({ id: Date.now(), text, dt });
+      saveUsers(users);
+      document.getElementById('remText').value = '';
+      showToast('Hatırlatıcı eklendi.');
+      render();
+    }
+
+    function deleteReminder(id) {
+      const phone = getCurrentPhone();
+      const users = getUsers();
+      users[phone].reminders = users[phone].reminders.filter(r => r.id !== id);
+      saveUsers(users);
+      render();
+    }
+
+    function testNotification() {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Kuaför Hatırlatıcı', { body: 'Randevu saatiniz yaklaşıyor!' });
+      } else if ('Notification' in window && Notification.permission !== 'denied') {
+        Notification.requestPermission().then(p => {
+          if (p === 'granted') new Notification('Kuaför Hatırlatıcı', { body: 'Bildirimler aktif edildi!' });
+          else showToast('Örnek bildirim: Randevunuz yaklaşıyor!');
+        });
+      } else {
+        showToast('Örnek bildirim: Randevunuz yaklaşıyor!');
+      }
+    }
+
+    function render() {
+      const phone = getCurrentPhone();
+      const user = getUsers()[phone];
+      if (!user) return logout();
+
+      document.getElementById('headerUser').textContent = user.name;
+      document.getElementById('profName').textContent = user.name;
+      document.getElementById('profPhone').textContent = user.phone;
+      document.getElementById('profTotal').textContent = user.totalCuts;
+      document.getElementById('profGifts').textContent = user.giftsUsed;
+
+      // Randevular
+      const aptList = document.getElementById('appointmentsList');
+      if (!user.appointments.length) {
+        aptList.innerHTML = '<p style="font-size:0.85rem; color:var(--muted);">Henüz randevunuz yok.</p>';
+      } else {
+        aptList.innerHTML = user.appointments.map(a => `
+          <div class="list-item">
+            <div class="title">${a.service} — ${a.price} TL</div>
+            <div class="meta">📅 ${a.date} • ⏰ ${a.time}</div>
+            ${a.done
+              ? '<span class="badge">✅ Tamamlandı</span>'
+              : `<div style="display:flex; gap:8px; flex-wrap:wrap;">
+                   <button class="small success" onclick="completeAppointment(${a.id})">Traş Tamamlandı</button>
+                   <button class="small danger" onclick="deleteAppointment(${a.id})">İptal Et</button>
+                 </div>`
+            }
+          </div>
+        `).join('');
+      }
+
+      // Sadakat
+      document.getElementById('stampCount').textContent = `${user.stamps} / 3`;
+      document.getElementById('loyaltyProgress').style.width = `${(user.stamps / 3) * 100}%`;
+      document.getElementById('rewardBanner').classList.toggle('hidden', user.stamps < 3);
+      document.getElementById('redeemBtn').classList.toggle('hidden', user.stamps < 3);
+      document.getElementById('stampsGrid').innerHTML = [1, 2, 3].map(i => `
+        <div class="stamp ${user.stamps >= i ? 'active' : ''}">
+          <span style="font-size:1.4rem;">${user.stamps >= i ? '✂️' : i}</span>
+          <span>${user.stamps >= i ? 'Tamam' : 'Damga'}</span>
+        </div>
+      `).join('');
+
+      // Hatırlatıcılar
+      const remList = document.getElementById('remindersList');
+      const autoRems = user.appointments.filter(a => !a.done).map(a => `
+        <div class="list-item">
+          <div class="title">📅 ${a.service}</div>
+          <div class="meta">Otomatik Randevu Hatırlatıcısı: ${a.date} ${a.time}</div>
+        </div>
+      `).join('');
+      const customRems = user.reminders.map(r => `
+        <div class="list-item">
+          <div class="title">🔔 ${r.text}</div>
+          <div class="meta">${r.dt.replace('T', ' ')}</div>
+          <button class="small danger" onclick="deleteReminder(${r.id})">Sil</button>
+        </div>
+      `).join('');
+      remList.innerHTML = (autoRems + customRems) || '<p style="font-size:0.85rem; color:var(--muted);">Aktif hatırlatıcı yok.</p>';
+    }
+
+    function initApp() {
+      const phone = getCurrentPhone();
+      if (phone && getUsers()[phone]) {
+        document.getElementById('authView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        document.getElementById('bottomNav').classList.remove('hidden');
+        document.getElementById('dateInput').valueAsDate = new Date();
+        render();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
