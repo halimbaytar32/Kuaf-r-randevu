@@ -23,7 +23,7 @@
       --border: #2e2e2e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -35,8 +35,8 @@
       top: 0;
       z-index: 10;
     }
-    header h1 { font-size: 1.2rem; color: var(--gold); letter-spacing: 0.5px; }
-    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    header h1 { font-size: 1.15rem; color: var(--gold); letter-spacing: 0.4px; }
+    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -60,7 +60,7 @@
     button {
       width: 100%;
       padding: 12px;
-      margin-top: 14px;
+      margin-top: 12px;
       border: none;
       border-radius: 10px;
       background: var(--gold);
@@ -74,7 +74,9 @@
     button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     button.danger { background: var(--danger); color: #fff; }
     button.success { background: var(--success); color: #0f0f0f; }
-    button.small { padding: 8px 12px; font-size: 0.85rem; margin-top: 8px; width: auto; }
+    button.small { padding: 8px 12px; font-size: 0.82rem; margin-top: 8px; width: auto; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .mode-switch button { margin-top: 0; padding: 10px; font-size: 0.88rem; }
     .stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
     .stamp {
       aspect-ratio: 1;
@@ -155,10 +157,13 @@
       font-size: 0.85rem;
       z-index: 100;
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      max-width: 90%;
+      text-align: center;
     }
     .price-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
     .price-row:last-child { border-bottom: none; }
     .price-row span:last-child { color: var(--gold); font-weight: 700; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -172,18 +177,40 @@
   <!-- GİRİŞ / KAYIT EKRANI -->
   <div id="authView" class="container">
     <div class="card">
-      <h2>Müşteri Girişi / Kayıt</h2>
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
-        Randevu almak ve <strong>3 traş olana 1 sakal hediye</strong> kartını kullanmak için giriş yapın.
-      </p>
-      <label>Ad Soyad (Kayıt için)</label>
-      <input type="text" id="authName" placeholder="Örn: Ahmet Yılmaz">
-      <label>Telefon Numarası</label>
-      <input type="tel" id="authPhone" placeholder="05xx xxx xx xx">
-      <label>Şifre</label>
-      <input type="password" id="authPass" placeholder="••••">
-      <button onclick="register()">Kayıt Ol</button>
-      <button class="secondary" onclick="login()">Giriş Yap</button>
+      <div class="mode-switch">
+        <button id="modeCustomerBtn" onclick="setLoginMode('customer')">Müşteri Girişi</button>
+        <button id="modeBarberBtn" class="secondary" onclick="setLoginMode('barber')">Kuaför Girişi</button>
+      </div>
+
+      <!-- MÜŞTERİ GİRİŞ / KAYIT -->
+      <div id="customerAuthBox">
+        <h2>Müşteri Girişi / Kayıt</h2>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+          Randevu almak ve <strong>3 traş olana 1 sakal hediye</strong> kartını kullanmak için giriş yapın.
+        </p>
+        <label>Ad Soyad (Kayıt için)</label>
+        <input type="text" id="authName" placeholder="Örn: Ahmet Yılmaz">
+        <label>Telefon Numarası</label>
+        <input type="tel" id="authPhone" placeholder="05xx xxx xx xx">
+        <label>Şifre</label>
+        <input type="password" id="authPass" placeholder="••••">
+        <button onclick="register()">Kayıt Ol</button>
+        <button class="secondary" onclick="login()">Giriş Yap</button>
+      </div>
+
+      <!-- KUAFÖR GİRİŞ -->
+      <div id="barberAuthBox" class="hidden">
+        <h2>Kuaför Panel Girişi</h2>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+          Müşteri damgalarını, hediye sakal kullanımlarını ve randevuları yönetin.
+        </p>
+        <label>Kuaför Şifresi</label>
+        <input type="password" id="barberPassInput" placeholder="Şifre girin">
+        <button onclick="loginBarber()">Kuaför Panelini Aç</button>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">
+          Varsayılan şifre: <strong>1234</strong> (Panelden değiştirebilirsiniz)
+        </p>
+      </div>
     </div>
 
     <div class="card">
@@ -196,9 +223,8 @@
     </div>
   </div>
 
-  <!-- ANA UYGULAMA -->
+  <!-- MÜŞTERİ UYGULAMASI -->
   <div id="appView" class="container hidden">
-    <!-- RANDEVU SEKMESİ -->
     <section id="tabAppointments">
       <div class="card">
         <h2>📅 Yeni Randevu Oluştur</h2>
@@ -223,7 +249,6 @@
       </div>
     </section>
 
-    <!-- SADAKAT SEKMESİ -->
     <section id="tabLoyalty" class="hidden">
       <div class="card">
         <h2>🎁 3 Traş Olana 1 Sakal Hediye</h2>
@@ -237,12 +262,11 @@
         <div class="stamps" id="stampsGrid"></div>
         <button id="redeemBtn" class="success hidden" onclick="redeemReward()">Hediye Sakal Kullan (300 TL)</button>
         <p style="font-size:0.8rem; color:var(--muted); margin-top:12px;">
-          * Saç içeren bir hizmet tamamlandığında ("Traş Tamamlandı" butonuna basıldığında) otomatik +1 damga eklenir.
+          * Saç içeren bir hizmet tamamlandığında otomatik +1 damga eklenir.
         </p>
       </div>
     </section>
 
-    <!-- HATIRLATICILAR SEKMESİ -->
     <section id="tabReminders" class="hidden">
       <div class="card">
         <h2>🔔 Özel Hatırlatıcı Ekle</h2>
@@ -259,7 +283,6 @@
       </div>
     </section>
 
-    <!-- PROFİL SEKMESİ -->
     <section id="tabProfile" class="hidden">
       <div class="card">
         <h2>👤 Müşteri Profilim</h2>
@@ -272,7 +295,39 @@
     </section>
   </div>
 
-  <!-- ALT MENÜ -->
+  <!-- KUAFÖR YÖNETİM PANELİ -->
+  <div id="barberView" class="container hidden">
+    <div class="card">
+      <h2>💈 Müşteri Arama ve Sadakat Yönetimi</h2>
+      <label>Müşteri Ara (Ad veya Telefon)</label>
+      <input type="text" id="barberSearch" placeholder="İsim veya telefon yazın..." oninput="renderBarber()">
+
+      <label>Hızlı Yeni Müşteri Ekle</label>
+      <input type="text" id="newCustName" placeholder="Müşteri Ad Soyad">
+      <input type="tel" id="newCustPhone" placeholder="05xx xxx xx xx" style="margin-top:8px;">
+      <button class="secondary" onclick="quickAddCustomer()">Müşteri Ekle</button>
+    </div>
+
+    <div class="card">
+      <h2>Kayıtlı Müşteriler</h2>
+      <div id="barberCustomersList"></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Tüm Müşteri Randevuları</h2>
+      <div id="barberAppointmentsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔐 Kuaför Şifresi ve Çıkış</h2>
+      <label>Yeni Kuaför Şifresi</label>
+      <input type="password" id="newBarberPass" placeholder="Yeni şifre">
+      <button class="secondary" onclick="changeBarberPass()">Şifreyi Güncelle</button>
+      <button class="danger" onclick="logout()">Çıkış Yap</button>
+    </div>
+  </div>
+
+  <!-- MÜŞTERİ ALT MENÜ -->
   <nav id="bottomNav" class="nav hidden">
     <button class="active" onclick="switchTab('tabAppointments', this)">📅 Randevu</button>
     <button onclick="switchTab('tabLoyalty', this)">🎁 Sadakat</button>
@@ -287,7 +342,12 @@
 
     const STORAGE_KEY = 'kuafor_app_users_v1';
     const SESSION_KEY = 'kuafor_app_current_phone';
+    const BARBER_SESSION_KEY = 'kuafor_app_barber_logged';
+    const BARBER_PASS_KEY = 'kuafor_app_barber_pass';
 
+    function getBarberPass() {
+      return localStorage.getItem(BARBER_PASS_KEY) || '1234';
+    }
     function getUsers() {
       return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     }
@@ -302,6 +362,152 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function setLoginMode(mode) {
+      const isBarber = mode === 'barber';
+      document.getElementById('customerAuthBox').classList.toggle('hidden', isBarber);
+      document.getElementById('barberAuthBox').classList.toggle('hidden', !isBarber);
+      document.getElementById('modeCustomerBtn').classList.toggle('secondary', isBarber);
+      document.getElementById('modeBarberBtn').classList.toggle('secondary', !isBarber);
+    }
+
+    function loginBarber() {
+      const entered = document.getElementById('barberPassInput').value.trim();
+      if (entered !== getBarberPass()) {
+        return showToast('Kuaför şifresi hatalı. (Varsayılan: 1234)');
+      }
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.setItem(BARBER_SESSION_KEY, '1');
+      document.getElementById('barberPassInput').value = '';
+      showToast('Kuaför paneline giriş yapıldı.');
+      initApp();
+    }
+
+    function changeBarberPass() {
+      const nextPass = document.getElementById('newBarberPass').value.trim();
+      if (nextPass.length < 3) return showToast('Şifre en az 3 karakter olmalı.');
+      localStorage.setItem(BARBER_PASS_KEY, nextPass);
+      document.getElementById('newBarberPass').value = '';
+      showToast('Kuaför şifresi güncellendi.');
+    }
+
+    function quickAddCustomer() {
+      const name = document.getElementById('newCustName').value.trim();
+      const phone = document.getElementById('newCustPhone').value.trim();
+      if (!name || !phone) return showToast('Ad soyad ve telefon girin.');
+      const users = getUsers();
+      if (users[phone]) return showToast('Bu telefon zaten kayıtlı.');
+      users[phone] = { name, phone, pass: '1234', stamps: 0, totalCuts: 0, giftsUsed: 0, appointments: [], reminders: [] };
+      saveUsers(users);
+      document.getElementById('newCustName').value = '';
+      document.getElementById('newCustPhone').value = '';
+      showToast('Müşteri eklendi.');
+      renderBarber();
+    }
+
+    function barberAdjustStamp(phone, delta) {
+      const users = getUsers();
+      const u = users[phone];
+      if (!u) return;
+      const next = Math.max(0, Math.min(3, (u.stamps || 0) + delta));
+      u.stamps = next;
+      if (delta > 0) u.totalCuts = (u.totalCuts || 0) + 1;
+      saveUsers(users);
+      showToast(`${u.name}: ${u.stamps}/3 damga`);
+      renderBarber();
+    }
+
+    function barberRedeemGift(phone) {
+      const users = getUsers();
+      const u = users[phone];
+      if (!u || (u.stamps || 0) < 3) return showToast('3 damga tamamlanmamış.');
+      u.stamps = 0;
+      u.giftsUsed = (u.giftsUsed || 0) + 1;
+      saveUsers(users);
+      showToast(`${u.name} için hediye sakal (300 TL) kullanıldı!`);
+      renderBarber();
+    }
+
+    function barberCompleteApt(phone, aptId) {
+      const users = getUsers();
+      const u = users[phone];
+      if (!u) return;
+      const apt = (u.appointments || []).find(a => a.id === aptId);
+      if (!apt || apt.done) return;
+      apt.done = true;
+      if (apt.givesStamp) {
+        u.totalCuts = (u.totalCuts || 0) + 1;
+        if ((u.stamps || 0) < 3) u.stamps = (u.stamps || 0) + 1;
+      }
+      saveUsers(users);
+      showToast('Randevu tamamlandı.');
+      renderBarber();
+    }
+
+    function barberDeleteApt(phone, aptId) {
+      const users = getUsers();
+      const u = users[phone];
+      if (!u) return;
+      u.appointments = (u.appointments || []).filter(a => a.id !== aptId);
+      saveUsers(users);
+      showToast('Randevu silindi.');
+      renderBarber();
+    }
+
+    function renderBarber() {
+      const q = (document.getElementById('barberSearch').value || '').trim().toLowerCase();
+      const users = getUsers();
+      const list = Object.values(users).filter(u =>
+        !q || (u.name || '').toLowerCase().includes(q) || (u.phone || '').toLowerCase().includes(q)
+      );
+
+      const custEl = document.getElementById('barberCustomersList');
+      if (!list.length) {
+        custEl.innerHTML = '<p style="font-size:0.85rem; color:var(--muted);">Kayıtlı müşteri bulunamadı.</p>';
+      } else {
+        custEl.innerHTML = list.map(u => {
+          const stamps = u.stamps || 0;
+          const giftReady = stamps >= 3;
+          return `
+            <div class="list-item">
+              <div class="title">${u.name} • ${u.phone}</div>
+              <div class="meta">Damga: <strong style="color:var(--gold);">${stamps} / 3</strong> • Toplam Traş: ${u.totalCuts || 0} • Kullanılan Hediye: ${u.giftsUsed || 0}</div>
+              ${giftReady ? '<span class="badge">🎁 Hediye Sakal Hazır (300 TL)</span>' : ''}
+              <div class="btn-row">
+                <button class="small success" onclick="barberAdjustStamp('${u.phone}', 1)">+1 Damga</button>
+                <button class="small secondary" onclick="barberAdjustStamp('${u.phone}', -1)">-1 Damga</button>
+                ${giftReady ? `<button class="small" onclick="barberRedeemGift('${u.phone}')">Hediye Kullan</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const allApts = [];
+      Object.values(users).forEach(u => {
+        (u.appointments || []).forEach(a => allApts.push({ ...a, customerName: u.name, customerPhone: u.phone }));
+      });
+      allApts.sort((a, b) => b.id - a.id);
+
+      const aptEl = document.getElementById('barberAppointmentsList');
+      if (!allApts.length) {
+        aptEl.innerHTML = '<p style="font-size:0.85rem; color:var(--muted);">Henüz randevu yok.</p>';
+      } else {
+        aptEl.innerHTML = allApts.map(a => `
+          <div class="list-item">
+            <div class="title">${a.customerName} (${a.customerPhone})</div>
+            <div class="meta">${a.service} — ${a.price} TL • 📅 ${a.date} ⏰ ${a.time}</div>
+            ${a.done
+              ? '<span class="badge">✅ Tamamlandı</span>'
+              : `<div class="btn-row">
+                   <button class="small success" onclick="barberCompleteApt('${a.customerPhone}', ${a.id})">Tamamla</button>
+                   <button class="small danger" onclick="barberDeleteApt('${a.customerPhone}', ${a.id})">Sil</button>
+                 </div>`
+            }
+          </div>
+        `).join('');
+      }
     }
 
     function register() {
@@ -330,7 +536,9 @@
 
     function logout() {
       localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(BARBER_SESSION_KEY);
       document.getElementById('appView').classList.add('hidden');
+      document.getElementById('barberView').classList.add('hidden');
       document.getElementById('bottomNav').classList.add('hidden');
       document.getElementById('authView').classList.remove('hidden');
       document.getElementById('headerUser').textContent = 'Misafir';
@@ -449,7 +657,6 @@
       document.getElementById('profTotal').textContent = user.totalCuts;
       document.getElementById('profGifts').textContent = user.giftsUsed;
 
-      // Randevular
       const aptList = document.getElementById('appointmentsList');
       if (!user.appointments.length) {
         aptList.innerHTML = '<p style="font-size:0.85rem; color:var(--muted);">Henüz randevunuz yok.</p>';
@@ -460,7 +667,7 @@
             <div class="meta">📅 ${a.date} • ⏰ ${a.time}</div>
             ${a.done
               ? '<span class="badge">✅ Tamamlandı</span>'
-              : `<div style="display:flex; gap:8px; flex-wrap:wrap;">
+              : `<div class="btn-row">
                    <button class="small success" onclick="completeAppointment(${a.id})">Traş Tamamlandı</button>
                    <button class="small danger" onclick="deleteAppointment(${a.id})">İptal Et</button>
                  </div>`
@@ -469,7 +676,6 @@
         `).join('');
       }
 
-      // Sadakat
       document.getElementById('stampCount').textContent = `${user.stamps} / 3`;
       document.getElementById('loyaltyProgress').style.width = `${(user.stamps / 3) * 100}%`;
       document.getElementById('rewardBanner').classList.toggle('hidden', user.stamps < 3);
@@ -481,7 +687,6 @@
         </div>
       `).join('');
 
-      // Hatırlatıcılar
       const remList = document.getElementById('remindersList');
       const autoRems = user.appointments.filter(a => !a.done).map(a => `
         <div class="list-item">
@@ -500,9 +705,19 @@
     }
 
     function initApp() {
+      if (localStorage.getItem(BARBER_SESSION_KEY) === '1') {
+        document.getElementById('authView').classList.add('hidden');
+        document.getElementById('appView').classList.add('hidden');
+        document.getElementById('bottomNav').classList.add('hidden');
+        document.getElementById('barberView').classList.remove('hidden');
+        document.getElementById('headerUser').textContent = 'Kuaför';
+        renderBarber();
+        return;
+      }
       const phone = getCurrentPhone();
       if (phone && getUsers()[phone]) {
         document.getElementById('authView').classList.add('hidden');
+        document.getElementById('barberView').classList.add('hidden');
         document.getElementById('appView').classList.remove('hidden');
         document.getElementById('bottomNav').classList.remove('hidden');
         document.getElementById('dateInput').valueAsDate = new Date();
